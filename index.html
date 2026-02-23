@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>北宋陪房丫鬟模拟器 · 云朵の</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', '华文楷体', 'KaiTi', 'Microsoft YaHei', serif;
+        }
+
+        body {
+            background-color: #f9e9e0;  /* 古风纸色 */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 12px 0 20px 0;
+        }
+
+        /* 完全适配安卓手机屏幕 (宽360~400px) */
+        .phone-screen {
+            max-width: 390px;
+            width: 100%;
+            background-color: #fff7f2;   /* 柔和米白底 */
+            border-radius: 32px 32px 24px 24px;
+            box-shadow: 0 10px 30px rgba(120, 60, 40, 0.15);
+            overflow: hidden;
+            border: 1px solid #f0cfc0;
+            padding: 16px 14px 24px 14px;
+            position: relative;
+            margin: 0 auto;
+        }
+
+        /* 所有卡片通用样式 */
+        .card {
+            background: rgba(255, 245, 240, 0.8);
+            backdrop-filter: blur(2px);
+            border-radius: 28px 12px 28px 12px;  /* 不规则的温柔 */
+            border: 2px solid #fbc4b2;
+            box-shadow: inset 0 0 0 1px #ffeae1, 0 6px 0 #dba18f;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            position: relative;
+            transition: all 0.1s ease;
+        }
+
+        .card::before {
+            content: "❀";
+            position: absolute;
+            top: -8px;
+            left: 12px;
+            font-size: 18px;
+            color: #e07c6c;
+            background: #fff2ea;
+            padding: 0 8px;
+            border-radius: 30px;
+            border: 1px solid #fbbaa8;
+        }
+
+        /* 标题栏 */
+        .game-title {
+            text-align: center;
+            margin-bottom: 18px;
+            background: linear-gradient(145deg, #fde2d4, #fcd5c0);
+            border-radius: 60px 60px 30px 30px;
+            padding: 14px 0 8px 0;
+            border: 2px solid #ffb6a3;
+            box-shadow: 0 4px 0 #c07b6b;
+        }
+
+        .game-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #752e1a;
+            letter-spacing: 3px;
+            text-shadow: 1px 1px 0 #ffe1d0;
+        }
+
+        .game-title p {
+            font-size: 15px;
+            color: #a74d3a;
+            background: #fff3e9;
+            display: inline-block;
+            padding: 4px 20px;
+            border-radius: 50px;
+            margin-top: 6px;
+            border: 1px solid #ffaa95;
+        }
+
+        /* 日记卡片 (特殊) */
+        .diary-card {
+            background: #fef7e9;
+            border: 3px double #e0a28e;
+            border-radius: 20px 4px 20px 4px;
+            padding: 12px 12px;
+            box-shadow: 0 8px 0 #bc8a78, inset 0 0 20px #fff2d8;
+        }
+
+        .diary-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            color: #774b3c;
+            font-weight: 600;
+            font-size: 15px;
+            border-bottom: 2px dashed #eebaaa;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+        }
+
+        .diary-content {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #3e2a21;
+            background: #fff9f0;
+            padding: 10px 10px;
+            border-radius: 18px 6px 18px 6px;
+            border: 1px solid #f5c4b0;
+        }
+
+        .diary-wish {
+            display: flex;
+            margin-top: 10px;
+            gap: 12px;
+            background: #fbddd2;
+            border-radius: 30px;
+            padding: 8px 15px;
+            color: #692f1f;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* 玩家信息卡片 双列 */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 12px;
+            margin-top: 4px;
+        }
+
+        .info-item {
+            background: #ffeede;
+            border-radius: 30px 8px 30px 8px;
+            padding: 6px 10px;
+            border: 1px solid #f3b19b;
+            color: #5c362b;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: inset 0 1px 4px #fff2e4;
+        }
+
+        .badge {
+            background-color: #f3c3b2;
+            border-radius: 30px;
+            padding: 3px 10px;
+            color: #3e1c12;
+            font-weight: 700;
+            display: inline-block;
+            font-size: 13px;
+            border: 1px solid #ff9980;
+        }
+
+        /* NPC 小卡片 */
+        .npc-container {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 12px;
+            padding: 6px 2px 14px 2px;
+            scrollbar-width: thin;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .npc-mini-card {
+            flex: 0 0 150px;
+            background: #fbeae3;
+            border-radius: 28px 8px 28px 8px;
+            border: 2px solid #fcc1ae;
+            padding: 12px 10px;
+            box-shadow: inset 0 1px 5px #fff2e0;
+        }
+
+        .npc-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #892e1a;
+            border-bottom: 1px dotted #d98870;
+        }
+
+        .npc-detail {
+            font-size: 13px;
+            color: #5d3a2b;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .double-side {
+            display: flex;
+            justify-content: space-between;
+            background: #fadcd0;
+            border-radius: 20px;
+            padding: 4px 8px;
+            margin: 5px 0;
+            font-size: 13px;
+        }
+
+        /* 事件/剧情区 */
+        .event-box {
+            background: #fff2e3;
+            border-radius: 24px 8px 24px 8px;
+            border: 2px solid #f7aa92;
+            padding: 12px;
+        }
+
+        .event-text {
+            background: #f7e1d4;
+            border-radius: 16px;
+            padding: 12px 12px;
+            font-style: italic;
+            color: #3a221b;
+            margin-bottom: 14px;
+            border: 1px solid #e49b86;
+            box-shadow: inset 0 0 0 2px #fff5ed;
+        }
+
+        .option-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .option-btn {
+            background: #fbcbbd;
+            border: 2px solid #bc6a54;
+            color: #3d1d14;
+            font-weight: 600;
+            padding: 12px 20px;
+            border-radius: 40px 8px 40px 8px;
+            font-size: 16px;
+            flex: 1 0 auto;
+            box-shadow: 0 4px 0 #9b5f4f;
+            transition: 0.05s linear;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .option-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .next-month-btn {
+            background: #e6b5a2;
+            border: 2px solid #9e5240;
+            color: #2f130b;
+            font-weight: 700;
+            padding: 12px 0;
+            border-radius: 40px 8px 40px 8px;
+            font-size: 18px;
+            margin-top: 8px;
+            box-shadow: 0 5px 0 #855b4d;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* 履历滚动区 */
+        .log-scroll {
+            max-height: 170px;
+            overflow-y: auto;
+            background: #ffefe5;
+            border-radius: 20px 4px 20px 4px;
+            padding: 8px 12px;
+            border: 2px solid #ebbaa8;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .log-entry {
+            border-bottom: 1px solid #f2bfae;
+            padding: 5px 0;
+            color: #3e2d25;
+        }
+
+        .small-note {
+            color: #ac4f38;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+
+        .money-badge {
+            background: #fde5cf;
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-weight: 600;
+        }
+
+        hr {
+            border: 1px solid #fccab8;
+            margin: 6px 0;
+        }
+
+        /* 保证按钮不被遮挡 */
+        .option-btn, .next-month-btn {
+            pointer-events: auto !important;
+            touch-action: manipulation;
+        }
+    </style>
+</head>
+<body>
+<div class="phone-screen" id="gameContainer">
+
+    <!-- 标题区域 静态 -->
+    <div class="game-title">
+        <h1>🏮北宋陪房丫鬟模拟器</h1>
+        <p>🌸 小红书：云朵の 🌸</p>
+    </div>
+
+    <!-- 所有动态卡片会由js填充至该区域 -->
+    <div id="dynamicContent"></div>
+
+    <!-- 底部固定占位，但按钮也在动态中，防止重叠 -->
+</div>
+
+<script>
+(function() {
+    // --------------------------------- 全局工具函数 ---------------------------------
+    const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const randomItem = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    // 古风形容库
+    const looksDesc = ['明眸皓齿','眉目如画','清秀可人','温婉恬静','娇憨可爱','英气端庄','淡雅如菊','艳若桃李','俏皮灵动','端庄温厚'];
+    const outfitMale = ['圆领袍衫','襕衫','鹤氅','直裰','褐衣','绫罗长衫','皂色短褐'];
+    const outfitFemale = ['褙子','齐胸襦裙','对襟襦裙','披帛','半臂','百迭裙','旋袄','罗裙'];
+    const colorPalette = ['藕荷','艾绿','樱粉','天青','秋香','月白','绛紫','杏黄','水红','黛蓝'];
+    const personality = ['细心','勤奋','机敏','敦厚','文静','活泼','坚毅','温柔','通透','果决','谨慎','豁达'];
+    const weathers = ['☀️晴','🌤️多云','☁️阴','🌧️小雨','🌦️梅雨','🌫️轻雾'];
+    const moods = ['😊悠然','😌平静','😄欢喜','🤔微愁','🥰期待','😴乏累'];
+
+    // 北宋时间初始 景祐元年三月 (1034年)
+    let gameYear = 1034;
+    let gameMonth = 3;   // 三月
+    let gameDate = 15;   // 十五
+
+    // ---------- 数据结构 ----------
+    let protagonist = {
+        firstName: '阿',
+        lastName: '云',
+        fullName: '',
+        age: 6,
+        gender: '女',
+        birthMonth: randomInt(1,12),
+        birthDay: randomInt(1,28),
+        looks: randomInt(45,98),
+        mind: randomInt(40,96),
+        talent: randomInt(30,92),
+        physique: randomInt(35,95),
+        personalityTraits: [],
+        privateMoney: 80,   // 私房钱 文
+        monthlyWage: 50,    // 粗使丫鬟 月50文
+        role: '粗使丫鬟',
+        location: '正房院',
+        masterImpression: randomInt(20,50),
+    };
+    // 家庭
+    let family = {
+        fatherName: '陈大',
+        fatherJob: '门房杂役',
+        fatherMonthPay: randomInt(400,700), // 文
+        motherName: '张氏',
+        motherJob: '浆洗仆妇',
+        motherMonthPay: randomInt(300,500),
+        siblings: [],
+        familyAsset: randomInt(2500,5000), // 家庭共有资产 文
+    };
+    // 主家 (女主人府)
+    let mistressHouse = {
+        hostess: '王氏',
+        hostessOrigin: '汴京绸商之女',
+        masterName: '赵仲韬',
+        masterOfficer: '将作监主簿 从八品',
+        children: []
+    };
+    // NPC 数组
+    let npcList = [];
+    // 互动履历池
+    let globalLogs = [];
+
+    // 当前随机事件（选项用）
+    let currentEvent = null;
+
+    // ----- 辅助：生成n个性格 -----
+    function generatePersonality(n=3) {
+        let pts = [];
+        let pool = [...personality];
+        for(let i=0; i<n; i++) {
+            if(pool.length===0) break;
+            let idx = Math.floor(Math.random()*pool.length);
+            pts.push(pool[idx]);
+            pool.splice(idx,1);
+        }
+        return pts;
+    }
+
+    // 初始化所有随机数据
+    function initGame() {
+        // 主角姓名
+        protagonist.firstName = randomItem(['苏','柳','阿','小','采','莲','青','曼']);
+        protagonist.lastName = randomItem(['云','荷','莺','巧','香','兰','玉','蕊']);
+        protagonist.fullName = protagonist.firstName + protagonist.lastName;
+        protagonist.age = 6;
+        protagonist.birthMonth = randomInt(1,12);
+        protagonist.birthDay = randomInt(1,28);
+        protagonist.looks = randomInt(45,98);
+        protagonist.mind = randomInt(40,96);
+        protagonist.talent = randomInt(30,92);
+        protagonist.physique = randomInt(35,95);
+        protagonist.personalityTraits = generatePersonality(4);
+        protagonist.privateMoney = randomInt(30,150);
+        protagonist.monthlyWage = 50; // 粗使
+        protagonist.role = '粗使丫鬟';
+        protagonist.location = randomItem(['正房院','东跨院','书房院','厨房院','后罩房']);
+        protagonist.masterImpression = randomInt(20,55);
+
+        // 家庭
+        family.fatherName = randomItem(['陈大','李贵','王福','张诚','刘安']);
+        family.fatherJob = randomItem(['门房','杂役','马夫','更夫','粗使'])+'头';
+        family.fatherMonthPay = randomInt(400,800);
+        family.motherName = randomItem(['张氏','李氏','王氏','赵氏','孙氏']);
+        family.motherJob = randomItem(['浆洗','缝补','厨娘','洒扫','粗使']);
+        family.motherMonthPay = randomInt(250,550);
+        family.familyAsset = randomInt(2000,6000);
+        // 兄弟姐妹数量 0~3
+        let sibCnt = randomInt(0,3);
+        family.siblings = [];
+        for(let i=0; i<sibCnt; i++) {
+            let sibAge = protagonist.age + randomInt(-4,6);
+            if(sibAge<0) sibAge=1;
+            if(sibAge>15) sibAge=15;
+            family.siblings.push({
+                name: randomItem(['陈大郎','陈二娘','陈三郎','陈四娘','陈小郎']),
+                age: sibAge,
+                gender: randomInt(0,1)===0?'兄/弟':'姐/妹',
+                job: '童稚/帮闲'
+            });
+        }
+
+        // 主家
+        mistressHouse.hostess = randomItem(['钱氏','吴氏','郑氏','周氏','冯氏']);
+        mistressHouse.hostessOrigin = randomItem(['开封茶商之女','绫锦院匠户女','小京官庶女','乡村富户女','落第秀才之女']);
+        mistressHouse.masterName = randomItem(['赵仲韬','李德裕','王嗣宗','韩知古','陈尧佐']);
+        mistressHouse.masterOfficer = randomItem(['将作监主簿','大理评事','秘书省正字','太常寺奉礼郎','光禄寺丞']) + ' 从八品';
+        mistressHouse.children = [];
+        let childNum = randomInt(1,4);
+        for(let i=1;i<=childNum;i++) {
+            let gender = randomInt(0,1)===0?'郎君':'娘子';
+            mistressHouse.children.push(`${gender} ${randomItem(['大','二','三','四'])}${i}`);
+        }
+
+        // NPC 列表 (5个主要人物)
+        npcList = [
+            { id: 'n1', name: mistressHouse.hostess, relation: '女主人', age: 32, looks: randomInt(60,95), mind: randomInt(50,90), mood:'平常', outfit: randomItem(colorPalette)+randomItem(outfitFemale), toPlayer: randomInt(20,65), playerTo: randomInt(30,70), desc: randomItem(looksDesc)+'，掌管中馈' },
+            { id: 'n2', name: '大少爷 '+mistressHouse.children[0]||'赵宗大', relation: '嫡长公子', age: 12, looks: randomInt(55,92), mind: randomInt(40,85), mood:'读书', outfit: randomItem(colorPalette)+randomItem(outfitMale), toPlayer: randomInt(15,50), playerTo: randomInt(20,55), desc: '眉清目秀，喜诗文' },
+            { id: 'n3', name: '柳嬷嬷', relation: '管事嬷嬷', age: 45, looks: randomInt(35,70), mind: randomInt(65,95), mood:'严厉', outfit: '青褐交领'+randomItem(outfitFemale), toPlayer: randomInt(10,60), playerTo: randomInt(25,65), desc: '腰板挺直，眼神精明' },
+            { id: 'n4', name: '厨娘荷花', relation: '厨房帮佣', age: 26, looks: randomInt(45,80), mind: randomInt(55,85), mood:'爽朗', outfit: '半臂'+randomItem(colorPalette)+'围裙', toPlayer: randomInt(30,75), playerTo: randomInt(20,65), desc: '体态丰腴，擅长点心' },
+            { id: 'n5', name: '账房陈先生', relation: '账房', age: 41, looks: randomInt(30,65), mind: randomInt(70,98), mood:'严肃', outfit: '道袍'+randomItem(colorPalette), toPlayer: randomInt(5,40), playerTo: randomInt(15,50), desc: '留着短须，打算盘' },
+        ];
+
+        // 初始履历
+        globalLogs = [];
+        for(let i=0; i<6; i++) {
+            globalLogs.push(generateOneLog());
+        }
+
+        // 设置今日事件
+        currentEvent = generateRandomEvent();
+    }
+
+    // 生成单条八卦/履历
+    function generateOneLog() {
+        let names = npcList.map(n=>n.name).concat(protagonist.fullName+'（我）', family.fatherName, family.motherName, mistressHouse.hostess, '门房老李', '角门小厮');
+        let a = randomItem(names);
+        let b = randomItem(names.filter(x=>x!==a));
+        let action = randomItem(['闲聊','赠送帕子','借火折','拌嘴','一起吃饭','偷偷塞点心','托买脂粉','打听消息','递纸条','帮忙传话']);
+        let place = randomItem(['回廊','厨房后门','角院','茶房','后罩房','假山旁']);
+        return `📆 ${gameYear}年${gameMonth}月${gameDate}日 · ${a}与${b}在${place}${action}，${randomItem(['有说有笑','神色匆忙','悄悄低语','互赠东西','点头之交'])}。`;
+    }
+
+    // 随机事件
+    function generateRandomEvent() {
+        let events = [
+            { desc: '柳嬷嬷路过你洒扫的院子，忽然停下盯着你看……', opt1: '乖巧行礼', opt2: '假装没看见', effect1: ()=> { protagonist.masterImpression+=3; protagonist.privateMoney+=10; globalLogs.push('✨ 你恭敬行礼，嬷嬷点头赏了你10文。'); }, effect2: ()=> { protagonist.masterImpression-=2; globalLogs.push('😓 你低头避让，嬷嬷不悦离开。'); } },
+            { desc: '账房先生叫住你，想让你帮忙研墨并认几个字。', opt1: '答应（才艺+1）', opt2: '推说活计忙', effect1: ()=> { protagonist.talent = Math.min(100, protagonist.talent+2); protagonist.privateMoney+=15; globalLogs.push('📖 你帮忙研墨，先生教你写了三个字，赏了15文。'); }, effect2: ()=> { protagonist.masterImpression-=1; globalLogs.push('📉 你推脱了，账房先生脸色淡淡。'); } },
+            { desc: '厨房荷花姐姐多蒸了枣糕，偷偷塞给你一块。', opt1: '开心收下（体力+）', opt2: '怕被骂不敢要', effect1: ()=> { protagonist.physique = Math.min(100, protagonist.physique+2); protagonist.privateMoney+=0; globalLogs.push('🍰 枣糕真甜，身上暖洋洋的。'); }, effect2: ()=> { protagonist.masterImpression+=1; globalLogs.push('🍚 荷花姐姐有些失望。'); } },
+            { desc: '大少爷的纸鸢落在树上，让你帮忙取下来。', opt1: '努力爬树', opt2: '去找长竹竿', effect1: ()=> { if(protagonist.physique>50){ globalLogs.push('🎋 你灵活取下纸鸢，大少爷对你笑了'); protagonist.masterImpression+=4; } else { protagonist.physique-=3; globalLogs.push('🌿 你摔了一跤，纸鸢勾破了，大少爷皱眉'); protagonist.masterImpression-=2; } }, effect2: ()=> { protagonist.mind+=2; globalLogs.push('🎍 你用竹竿轻松取下纸鸢，大少爷夸你机灵'); protagonist.masterImpression+=3; } }
+        ];
+        return randomItem(events);
+    }
+
+    // 推进一月
+    function advanceMonth() {
+        gameMonth += 1;
+        if(gameMonth > 12) { gameMonth = 1; gameYear += 1; }
+
+        // 年龄增长 (简单生日判定)
+        if(gameMonth === protagonist.birthMonth && gameDate >= protagonist.birthDay-2) {
+            protagonist.age += 1;
+            globalLogs.push(`🎂 恭喜！${protagonist.fullName}满${protagonist.age}岁了。`);
+        }
+
+        // 发放月钱 (私房钱增加)
+        protagonist.privateMoney += protagonist.monthlyWage;
+        // 家庭资产增加父母月钱
+        family.familyAsset += family.fatherMonthPay + family.motherMonthPay;
+
+        // 随机生成15+条履历
+        for(let i=0; i<15; i++) {
+            globalLogs.push(generateOneLog());
+        }
+
+        // 随机改变好感
+        npcList.forEach(n => {
+            n.toPlayer = Math.min(100, Math.max(0, n.toPlayer + randomInt(-3,5)));
+            n.playerTo = Math.min(100, Math.max(0, n.playerTo + randomInt(-2,4)));
+        });
+
+        // 随机抽个事件作为本月剧情
+        currentEvent = generateRandomEvent();
+
+        // 额外八卦：父母房事记录（幽默）
+        if(randomInt(0,100)<30) {
+            globalLogs.push(`🛏️ 昨夜${family.fatherName}与${family.motherName}同房，融洽度${randomInt(40,95)}。`);
+        }
+        // 主子互动八卦
+        if(randomInt(0,100)<20) {
+            globalLogs.push(`💬 传闻${mistressHouse.hostess}昨日赏了${randomItem(npcList).name}一对银钗。`);
+        }
+
+        render();
+    }
+
+    // 处理选项点击
+    function handleOption(opt) {
+        if(opt===1 && currentEvent && currentEvent.effect1) {
+            currentEvent.effect1();
+        } else if(opt===2 && currentEvent && currentEvent.effect2) {
+            currentEvent.effect2();
+        }
+        // 额外刷新
+        currentEvent = generateRandomEvent();   // 事件变化
+        render();
+    }
+
+    // 重置开局
+    function resetGame() {
+        gameYear = 1034; gameMonth = 3; gameDate = 15;
+        initGame();
+        render();
+    }
+
+    // 渲染整个界面 (所有卡片动态刷新)
+    function render() {
+        let dateStr = `北宋景祐${gameYear-1034+1}年 ${gameMonth}月${gameDate}日`;
+        let weather = randomItem(weathers);
+        let moodToday = randomItem(moods);
+        let wish = randomItem(['攒钱买银簪','学刺绣花样','给娘买药','存一贯钱','吃酥糕','认识书房姐姐']);
+
+        // 当日任务完成情况
+        let taskFinish = randomItem(['洒扫完毕，抹了窗台','帮厨娘烧火','守夜半宿','为主子传话','跑腿买针线','抄了半页书']);
+
+        let diaryText = `清晨洒扫东廊，遇${randomItem(npcList).name}，${randomItem(['点头微笑','匆匆走过','塞了块米糕'])}。午后${randomItem(['陪二姑娘踢毽','去茶房听八卦','偷偷打盹','帮荷花姐姐择菜'])}。`;
+
+        let protagonistHTML = `
+            <div class="card">
+                <span class="badge" style="position:absolute; right:16px; top:-6px;">💖 陪房丫头</span>
+                <div style="font-weight:800; font-size:18px;color:#843b2b;">🌸 ${protagonist.fullName} · 年${protagonist.age}岁</div>
+                <div class="info-grid">
+                    <div class="info-item">👀 容貌 ${protagonist.looks}</div>
+                    <div class="info-item">🧠 心性 ${protagonist.mind}</div>
+                    <div class="info-item">📿 才艺 ${protagonist.talent}</div>
+                    <div class="info-item">💪 体魄 ${protagonist.physique}</div>
+                    <div class="info-item">💰 私房 ${protagonist.privateMoney}文</div>
+                    <div class="info-item">🏠 家庭资 ${family.familyAsset}文</div>
+                </div>
+                <div style="margin-top:8px;background: #fae1d2; border-radius:40px;padding:6px 10px;">
+                    🧬 性格: ${protagonist.personalityTraits.join(' · ')}  · 月钱${protagonist.monthlyWage}文  · 主子印象 ${protagonist.masterImpression}
+                </div>
+                <div style="margin-top:6px;">👨‍👩‍👧 父 ${family.fatherName}(${family.fatherJob} ${family.fatherMonthPay}文) 母 ${family.motherName}(${family.motherJob} ${family.motherMonthPay}文)</div>
+                <div>兄弟姐妹: ${family.siblings.map(s=>s.name+'('+s.age+')').join('、')||'暂无'}</div>
+                <hr>
+                <div>🏡 主母 ${mistressHouse.hostess} · ${mistressHouse.hostessOrigin} · 官人 ${mistressHouse.masterOfficer}</div>
+            </div>
+        `;
+
+        // NPC卡片
+        let npcCards = npcList.map(n => {
+            return `<div class="npc-mini-card">
+                <div class="npc-name">${n.name} · ${n.relation}</div>
+                <div class="npc-detail">🎨 ${n.outfit}  · ${n.desc}</div>
+                <div class="double-side"><span>📈 她对您:${n.toPlayer}</span><span>您对她:${n.playerTo}</span></div>
+                <div style="font-size:12px;color:#7f4b3a;">最近: ${randomItem(['交好','平淡','偶尔送礼'])}</div>
+            </div>`;
+        }).join('');
+
+        // 事件卡片 (含两个选项)
+        let eventHtml = '';
+        if(currentEvent) {
+            eventHtml = `<div class="event-box">
+                <div class="event-text">✨ ${currentEvent.desc}</div>
+                <div class="option-buttons">
+                    <div class="option-btn" onclick="window.handleOption(1)">🔸 ${currentEvent.opt1}</div>
+                    <div class="option-btn" onclick="window.handleOption(2)">🔹 ${currentEvent.opt2}</div>
+                </div>
+            </div>`;
+        }
+
+        // 履历滚动
+        let logsHtml = globalLogs.slice(-12).map(log => `<div class="log-entry">${log}</div>`).join('');
+
+        // 日记卡片
+        let diaryCard = `<div class="diary-card">
+            <div class="diary-header">
+                <span>📅 ${dateStr} · ${weather} · ${moodToday}</span>
+                <span>✍️ 日记</span>
+            </div>
+            <div class="diary-content">${diaryText}</div>
+            <div class="diary-wish">
+                <span>✨ 愿望: ${wish}</span>
+                <span>✅ 今日: ${taskFinish}</span>
+            </div>
+        </div>`;
+
+        // 整合所有动态html
+        let finalHtml = diaryCard + protagonistHTML + `
+            <div class="card">
+                <div style="display: flex; justify-content:space-between;"><span>🏵️ 府中人物</span> <span class="small-note">双向好感</span></div>
+                <div class="npc-container">${npcCards}</div>
+            </div>
+            ${eventHtml}
+            <div class="card">
+                <div style="margin-bottom:6px;">📜 京城八卦 & 日常履历 <span style="color:#b15238;">(最新15则)</span></div>
+                <div class="log-scroll">${logsHtml}</div>
+            </div>
+            <div class="next-month-btn" onclick="window.advanceMonth()">⏩ 下一月 ⏩</div>
+            <div style="display:flex; justify-content:center; margin-top:12px;">
+                <span class="badge" style="background:#eabdaa;" onclick="window.resetGame()">🔄 重开新局</span>
+            </div>
+        `;
+
+        document.getElementById('dynamicContent').innerHTML = finalHtml;
+    }
+
+    // 暴露给全局
+    window.handleOption = handleOption;
+    window.advanceMonth = advanceMonth;
+    window.resetGame = resetGame;
+
+    // 初次启动
+    initGame();
+    render();
+})();
+</script>
+</body>
+</html>
